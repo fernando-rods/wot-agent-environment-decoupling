@@ -1,0 +1,143 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "mqv": "http://www.example.org/mqtt-binding#",
+      "room": "https://example.org/wot/room#"
+    }
+  ],
+  "id": "https://example.org/wot/things/device_01",
+  "@type": "room:LightDevice",
+  "title": "device_01",
+  "description": "ESP32 lighting interface: GPIO LED actuation and state, synthetic illuminance source, and illuminance zone events.",
+  "securityDefinitions": {
+    "mqtt_sc": {
+      "scheme": "auto",
+      "description": "MQTT CONNECT username and password; provisioned separately."
+    }
+  },
+  "security": [
+    "mqtt_sc"
+  ],
+  "properties": {
+    "illuminance": {
+      "@type": "room:Illuminance",
+      "title": "Illuminance",
+      "description": "Simulated illuminance, in lux. Last published value retained; may be stale.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "unit": "lx",
+      "readOnly": true,
+      "observable": true,
+      "forms": [
+        {
+          "href": "mqtt://mosquitto:1883",
+          "op": "observeproperty",
+          "contentType": "application/json",
+          "mqv:controlPacket": "subscribe",
+          "mqv:filter": "wot/device_01/properties/illuminance",
+          "mqv:qos": "0",
+          "mqv:retain": true
+        }
+      ]
+    },
+    "ledState": {
+      "@type": "room:LightState",
+      "title": "LED state",
+      "description": "Last reported GPIO logic state. Published on MQTT connection, immediately after action execution and periodically every 10 seconds. Retained value may be stale.",
+      "type": "string",
+      "enum": [
+        "on",
+        "off"
+      ],
+      "readOnly": true,
+      "observable": true,
+      "forms": [
+        {
+          "href": "mqtt://mosquitto:1883",
+          "op": "observeproperty",
+          "contentType": "application/json",
+          "mqv:controlPacket": "subscribe",
+          "mqv:filter": "wot/device_01/properties/ledState",
+          "mqv:qos": "0",
+          "mqv:retain": true
+        }
+      ]
+    }
+  },
+  "actions": {
+    "setLed": {
+      "@type": "room:SetLightState",
+      "title": "Set LED",
+      "description": "Sets LED GPIO state. Actual GPIO state is reported separately through ledState.",
+      "safe": false,
+      "idempotent": true,
+      "synchronous": false,
+      "input": {
+        "type": "string",
+        "enum": [
+          "on",
+          "off"
+        ]
+      },
+      "forms": [
+        {
+          "href": "mqtt://mosquitto:1883",
+          "op": "invokeaction",
+          "contentType": "application/json",
+          "mqv:controlPacket": "publish",
+          "mqv:topic": "wot/device_01/actions/setLed",
+          "mqv:qos": "1",
+          "mqv:retain": false
+        }
+      ]
+    }
+  },
+  "events": {
+    "lowIlluminance": {
+      "@type": "room:LowIlluminance",
+      "title": "Low illuminance",
+      "description": "Emitted on entering the low illuminance zone, below 100 lx.",
+      "data": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 99,
+        "unit": "lx"
+      },
+      "forms": [
+        {
+          "href": "mqtt://mosquitto:1883",
+          "op": "subscribeevent",
+          "contentType": "application/json",
+          "mqv:controlPacket": "subscribe",
+          "mqv:filter": "wot/device_01/events/lowIlluminance",
+          "mqv:qos": "0",
+          "mqv:retain": false
+        }
+      ]
+    },
+    "highIlluminance": {
+      "@type": "room:HighIlluminance",
+      "title": "High illuminance",
+      "description": "Emitted on entering the high illuminance zone, above 800 lx.",
+      "data": {
+        "type": "integer",
+        "minimum": 801,
+        "maximum": 1000,
+        "unit": "lx"
+      },
+      "forms": [
+        {
+          "href": "mqtt://mosquitto:1883",
+          "op": "subscribeevent",
+          "contentType": "application/json",
+          "mqv:controlPacket": "subscribe",
+          "mqv:filter": "wot/device_01/events/highIlluminance",
+          "mqv:qos": "0",
+          "mqv:retain": false
+        }
+      ]
+    }
+  }
+}

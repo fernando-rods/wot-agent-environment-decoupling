@@ -1,0 +1,27 @@
+# Local credentials and environment
+.env
+.env.*
+!.env.example
+sketchESP/secrets.h
+mosquitto/config/passwd*
+node-red/**/*_cred.json
+node-red/*_cred.json
+node-red/**/*_cred.json.*
+node-red/*_cred.json.*
+
+# Generated files and local runtime state
+mosquitto/data/
+mosquitto/log/
+node-red/.*
+node-red/flows/.*
+node-red/node_modules/
+node-red/**/*.backup
+node-red/*.backup
+app_jacamo/bin/
+*.class
+*.log
+.venv/
+__pycache__/
+*.py[cod]
+*~
+*.save
